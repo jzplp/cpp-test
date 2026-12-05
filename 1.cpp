@@ -17,8 +17,6 @@ int compare(const void *left, const void *right)
 {
   const Node *l = (const Node *)left;
   const Node *r = (const Node *)right;
-  if (l->d == r->d)
-    return r->q - l->q;
   return l->d - r->d;
 }
 
@@ -35,7 +33,7 @@ int computed()
   int time = 0;
   for (i = 0; i < n; ++i)
   {
-    if (time + arr[i].q < arr[i].d)
+    if (time + arr[i].q <= arr[i].d)
     {
       pq.push(arr[i].q);
       time += arr[i].q;
@@ -44,7 +42,7 @@ int computed()
     if (pq.empty())
       continue;
     k = pq.top();
-    if (time - k + arr[i].q < arr[i].d)
+    if (arr[i].q < k && time - k + arr[i].q <= arr[i].d)
     {
       pq.pop();
       pq.push(arr[i].q);
