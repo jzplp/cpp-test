@@ -1,5 +1,9 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <queue>
 #define MAXN 800005
+
+using namespace std;
 
 struct Node
 {
@@ -8,6 +12,47 @@ struct Node
 
 Node arr[MAXN];
 int n;
+
+int compare(const void *left, const void *right)
+{
+  const Node *l = (const Node *)left;
+  const Node *r = (const Node *)right;
+  if (l->d == r->d)
+    return r->q - l->q;
+  return l->d - r->d;
+}
+
+void printArr()
+{
+  for (int i = 0; i < n; ++i)
+    printf("%d %d\n", arr[i].d, arr[i].q);
+}
+
+int computed()
+{
+  priority_queue<int> pq;
+  int i, j, k;
+  int time = 0;
+  for (i = 0; i < n; ++i)
+  {
+    if (time + arr[i].q < arr[i].d)
+    {
+      pq.push(arr[i].q);
+      time += arr[i].q;
+      continue;
+    }
+    if (pq.empty())
+      continue;
+    k = pq.top();
+    if (time - k + arr[i].q < arr[i].d)
+    {
+      pq.pop();
+      pq.push(arr[i].q);
+      time = time - k + arr[i].q;
+    }
+  }
+  return pq.size();
+}
 
 int main()
 {
@@ -18,8 +63,11 @@ int main()
   {
     scanf("%d", &n);
     for (i = 0; i < n; ++i)
-      scanf("%d %d", &arr[i].d, &arr[i].q);
+      scanf("%d %d", &arr[i].q, &arr[i].d);
 
+    qsort(arr, n, sizeof(Node), compare);
+    // printArr();
+    printf("%d\n", computed());
     if (t != 0)
       putchar('\n');
   }
