@@ -1,74 +1,63 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <queue>
-#define MAXN 800005
+#include <string.h>
+#define MAXN 505
 
-using namespace std;
-
-struct Node
-{
-  int q, d;
-};
-
-Node arr[MAXN];
+int arr[MAXN];
+int mp[MAXN];
 int n;
+int maxbeg;
 
-int compare(const void *left, const void *right)
+int getMaxBeg(bool flag)
 {
-  const Node *l = (const Node *)left;
-  const Node *r = (const Node *)right;
-  return l->d - r->d;
-}
-
-void printArr()
-{
-  for (int i = 0; i < n; ++i)
-    printf("%d %d\n", arr[i].d, arr[i].q);
-}
-
-int computed()
-{
-  priority_queue<int> pq;
-  int i, j, k;
-  int time = 0;
+  int maxn = 0;
+  int i, j, k, beg;
   for (i = 0; i < n; ++i)
   {
-    if (time + arr[i].q <= arr[i].d)
+    k = 0;
+    beg = arr[i];
+    for (j = 0; j < n; ++j)
     {
-      pq.push(arr[i].q);
-      time += arr[i].q;
-      continue;
+
+      if (flag && (beg + j - i + n) % n == arr[j])
+        ++k;
+      if (!flag && (beg + i - j + n) % n == arr[j])
+        ++k;
     }
-    if (pq.empty())
-      continue;
-    k = pq.top();
-    if (arr[i].q < k && time - k + arr[i].q <= arr[i].d)
-    {
-      pq.pop();
-      pq.push(arr[i].q);
-      time = time - k + arr[i].q;
-    }
+    if (maxn < k)
+      maxn = k;
+    maxbeg = i;
   }
-  return pq.size();
+  return maxn;
+}
+
+int computed(int maxbeg, bool flag)
+{
+  memset(mp, sizeof(int), MAXN);
+  int i, j, k;
+  for (i = 0; i < n; ++i)
+  {
+    mp[arr[i]] = i;
+  }
+  return 0;
 }
 
 int main()
 {
-  int t, i, j;
-  scanf("%d", &t);
-
-  while (t--)
+  int i, j, k;
+  int a1, a2, flag;
+  while (scanf("%d", &n) > 0 && n > 0)
   {
-    scanf("%d", &n);
     for (i = 0; i < n; ++i)
-      scanf("%d %d", &arr[i].q, &arr[i].d);
-
-    qsort(arr, n, sizeof(Node), compare);
-    // printArr();
-    printf("%d\n", computed());
-    if (t != 0)
-      putchar('\n');
+      scanf("%d", &arr[i]);
+    flag = true;
+    a2 = getMaxBeg(true);
+    a1 = maxbeg;
+    if (a2 > getMaxBeg(true))
+    {
+      maxbeg = a1;
+      flag = true;
+    }
+    computed(maxbeg, flag);
   }
-
   return 0;
 }
