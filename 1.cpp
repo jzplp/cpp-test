@@ -37,7 +37,7 @@ int computedCW()
     if (arr2[i] == i + 1)
       continue;
 
-    swap(i, mp[i]);
+    swap(i, mp[i + 1]);
     ++num;
   }
   return num;
@@ -68,10 +68,10 @@ int main()
     resmin = n;
     for (i = 0; i < n; ++i)
       scanf("%d", &arr[i]);
-    for (j = 0; j < n; ++j)
-      arr2[j] = arr[(j + i) % n];
     for (i = 0; i < n; ++i)
     {
+      for (j = 0; j < n; ++j)
+        arr2[j] = arr[(j + i) % n];
       // 顺时针
       res = computedCW();
       if (resmin > res)
