@@ -5,59 +5,69 @@
 int arr[MAXN];
 int mp[MAXN];
 int n;
-int maxbeg;
+int resmin;
 
-int getMaxBeg(bool flag)
+void swap(int i, int j)
 {
-  int maxn = 0;
-  int i, j, k, beg;
-  for (i = 0; i < n; ++i)
-  {
-    k = 0;
-    beg = arr[i];
-    for (j = 0; j < n; ++j)
-    {
-
-      if (flag && (beg + j - i + n) % n == arr[j])
-        ++k;
-      if (!flag && (beg + i - j + n) % n == arr[j])
-        ++k;
-    }
-    if (maxn < k)
-      maxn = k;
-    maxbeg = i;
-  }
-  return maxn;
+  int a = mp[i];
+  mp[i] = mp[j];
+  mp[j] = a;
 }
 
-int computed(int maxbeg, bool flag)
+int computedCW()
 {
-  memset(mp, sizeof(int), MAXN);
-  int i, j, k;
+  int i;
+  int num = 0;
   for (i = 0; i < n; ++i)
   {
-    mp[arr[i]] = i;
+    if (mp[i] == i + 1)
+      continue;
+    swap(i, mp[i] - 1);
+    ++num;
   }
-  return 0;
+  return num;
+}
+
+int computedCCW()
+{
+  int i, j, k;
+  int num = 0;
+  for (i = n - 1; i >= 0; --i)
+  {
+    j = n - 1 - i;
+    if (mp[i] == j + 1)
+      continue;
+    swap(i, n - mp[i]);
+    ++num;
+  }
+  return num;
 }
 
 int main()
 {
-  int i, j, k;
-  int a1, a2, flag;
+  int i, j;
+  int res;
   while (scanf("%d", &n) > 0 && n > 0)
   {
+    resmin = n;
     for (i = 0; i < n; ++i)
       scanf("%d", &arr[i]);
-    flag = true;
-    a2 = getMaxBeg(true);
-    a1 = maxbeg;
-    if (a2 > getMaxBeg(true))
+    for (i = 0; i < n; ++i)
     {
-      maxbeg = a1;
-      flag = true;
+      for (j = 0; j < n; ++j)
+        mp[j] = arr[(j + i) % n];
+      // 顺时针
+      res = computedCW();
+      if (resmin > res)
+        resmin = res;
+      for (j = 0; j < n; ++j)
+        mp[j] = arr[(j + i) % n];
+      // 逆时针
+      res = computedCCW();
+      if (resmin > res)
+        resmin = res;
     }
-    computed(maxbeg, flag);
+    printf("%d\n", resmin);
   }
   return 0;
 }
