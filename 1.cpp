@@ -22,9 +22,9 @@ int compare(const void *l, const void *r)
 {
   Gang left = *(const Gang *)l;
   Gang right = *(const Gang *)r;
-  if (left.a != right.a)
+  if (left.b != right.b)
+    return left.b - right.b;
   return left.a - right.a;
-  return left.b - right.b;
 }
 
 // 贪心计算是否满足要求
@@ -56,17 +56,29 @@ double getNum(double left, double right, int step)
 // 找到小数对应的分数表示形式
 void getFraction(double v)
 {
-  int i, j, k;
-  for (i = 1; i <= n+1; ++i)
+  int i, j, i1, j1;
+  bool flag = false;
+  for (i = 1; i <= n + 1; ++i)
   {
     // 0.5是为了让四舍五入
     j = round(v * i);
-    if (fabs(((double)j) / i - v) < 10e-10)
+    if (fabs(((double)j) / i - v) < 10e-6)
     {
-      printf("%d/%d\n", j, i);
-      return;
+      if (!flag)
+      {
+        flag = true;
+        i1 = i;
+        j1 = j;
+        continue;
+      }
+      if (fabs(((double)j) / i - v) < fabs(((double)j1) / i1 - v))
+      {
+        i1 = i;
+        j1 = j;
+      }
     }
   }
+  printf("%d/%d\n", j1, i1);
 }
 
 int main()
