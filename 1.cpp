@@ -23,7 +23,7 @@ int compare(const void *l, const void *r)
   Gang left = *(const Gang *)l;
   Gang right = *(const Gang *)r;
   if (left.a != right.a)
-    return left.a - right.a;
+  return left.a - right.a;
   return left.b - right.b;
 }
 
@@ -45,7 +45,7 @@ bool computed(double v)
 // 二分查找
 double getNum(double left, double right, int step)
 {
-  double mid = (left + right) / 2;
+  double mid = (left + right) / 2.0;
   if (step == 0)
     return mid;
   if (computed(mid))
@@ -57,11 +57,11 @@ double getNum(double left, double right, int step)
 void getFraction(double v)
 {
   int i, j, k;
-  for (i = 1; i <= n; ++i)
+  for (i = 1; i <= n+1; ++i)
   {
     // 0.5是为了让四舍五入
-    j = v * i + 0.5;
-    if (abs((double)j / i - v) < 10e-10)
+    j = round(v * i);
+    if (fabs(((double)j) / i - v) < 10e-10)
     {
       printf("%d/%d\n", j, i);
       return;
@@ -86,7 +86,7 @@ int main()
     }
     qsort(arr, n, sizeof(Gang), compare);
     // print();
-    v = getNum(0, minL, 64);
+    v = getNum(0, minL, 200);
     getFraction(v);
   }
   return 0;
