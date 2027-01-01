@@ -1,104 +1,92 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
+#include <string.h>
 #define MAXN 100005
+#define MAXM 1000005
 
-struct Gang
+struct Task
 {
-  int a, b;
+    int r, d;
 };
-Gang arr[MAXN];
+Task arr[MAXN];
 int n;
+int flagArr[MAXM];
+
+int compare(const void *l, const void *r)
+{
+    const Task *left = (const Task *)l;
+    const Task *right = (const Task *)r;
+    if (left->d == right->d)
+        return right->r - left->r;
+    return left->d - right->d;
+}
 
 void print()
 {
-  for (int i = 0; i < n; ++i)
-    printf("%d %d\n", arr[i].a, arr[i].b);
-  putchar('\n');
+    for (int i = 0; i < n; ++i)
+        printf("%d %d\n", arr[i].r, arr[i].d);
+    printf("\n");
 }
 
-// 排序规则，先按照起始从小到大，起始相同则按照终点从小到大
-int compare(const void *l, const void *r)
+void computed()
 {
-  Gang left = *(const Gang *)l;
-  Gang right = *(const Gang *)r;
-  if (left.a != right.a)
-    return left.a - right.a;
-  return left.b - right.b;
-}
-
-// 贪心计算是否满足要求
-bool computed(double v)
-{
-  double d = 0, beg;
-  int i;
-  for (i = 0; i < n; ++i)
-  {
-    beg = arr[i].a > d ? arr[i].a : d;
-    if (arr[i].b < beg + v)
-      return false;
-    d = beg + v;
-  }
-  return true;
-}
-
-// 二分查找
-double getNum(double left, double right, int step)
-{
-  double mid = (left + right) / 2;
-  if (step == 0)
-    return mid;
-  if (computed(mid))
-    return getNum(mid, right, step - 1);
-  return getNum(left, mid, step - 1);
-}
-
-// 找到小数对应的分数表示形式
-void getFraction(double v)
-{
-  int i, j, i1, j1;
-  bool flag = false;
-  for (i = 1; i <= n; ++i)
-  {
-    j = round(v * i);
-    if (fabs(((double)j) / i - v) < 10e-6)
+    int last, i, j, k;
+    flagArr[arr[0].d] = 1;
+    last = arr[0].d - 1;
+    for (i = 1; i < n; ++i)
     {
-      if (!flag)
-      {
-        flag = true;
-        i1 = i;
-        j1 = j;
-        continue;
-      }
-      if (fabs(((double)j) / i - v) < fabs(((double)j1) / i1 - v))
-      {
-        i1 = i;
-        j1 = j;
-      }
+        if (arr[i].d != arr[i - 1].d)
+        {
+            flagArr[arr[i].d] = 1;
+            last = arr[i].d - 1;
+            continue;
+        }
+        for (; arr[i].r <= last; last -= 1)
+        {
+            if (flagArr[last])
+                continue;
+            flagArr[last] = 1;
+            break;
+        }
+        if (arr[i].r > last)
+            return;
+        last -= 1;
     }
-  }
-  printf("%d/%d\n", j1, i1);
+}
+
+int getValue()
+{
+    int i, j, k, v = 0;
+    for (i = 0; i < MAXM; ++i)
+        if (flagArr[i])
+            break;
+    if (i == MAXM)
+        return 0;
+    for (; i < MAXM; ++i)
+    {
+        if (flagArr[i])
+            continue;
+        if (flagArr[i - 1])
+            ++v;
+    }
+    v -= 1;
+    return v;
 }
 
 int main()
 {
-  int i, j, k;
-  int minL;
-  double v;
-  while (scanf("%d", &n) > 0 && n > 0)
-  {
-    minL = 1000005;
-    for (i = 0; i < n; ++i)
+    int i, j, k, t;
+    scanf("%d", &t);
+    while (t--)
     {
-      scanf("%d %d", &j, &k);
-      arr[i] = {j, k};
-      if (k - j < minL)
-        minL = k - j;
+        scanf("%d", &n);
+        for (i = 0; i < n; ++i)
+            scanf("%d %d", &arr[i].r, &arr[i].d);
+        memset(flagArr, 0, sizeof(flagArr));
+        qsort(arr, n, sizeof(Task), compare);
+        print();
+        computed();
+        printf("%d\n", getValue());
     }
-    qsort(arr, n, sizeof(Gang), compare);
-    // print();
-    v = getNum(0, minL, 64);
-    getFraction(v);
-  }
-  return 0;
+    return 0;
 }
