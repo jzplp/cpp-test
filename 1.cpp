@@ -17,7 +17,7 @@ int compare(const void *l, const void *r)
     const Task *left = (const Task *)l;
     const Task *right = (const Task *)r;
     if (left->d == right->d)
-        return right->r - left->r;
+        return left->r - right->r;
     return left->d - right->d;
 }
 
@@ -30,28 +30,40 @@ void print()
 
 void computed()
 {
-    int last, i, j, k;
+    int last, i, j, v = 0;
     flagArr[arr[0].d] = 1;
-    last = arr[0].d - 1;
+    last = arr[0].d + 1;
     for (i = 1; i < n; ++i)
     {
-        if (arr[i].d != arr[i - 1].d)
+        if (last < arr[i].r)
         {
+            ++v;
             flagArr[arr[i].d] = 1;
-            last = arr[i].d - 1;
+            last = arr[i].d + 1;
             continue;
         }
-        for (; arr[i].r <= last; last -= 1)
+        if(last - 1 == arr[i].d) continue;
+
+        if (last >= arr[i].r && last <= arr[i].d)
         {
-            if (flagArr[last])
-                continue;
             flagArr[last] = 1;
+            last += 1;
+            continue;
+        }
+        // last > arr[i].d
+        /*
+        for (j = arr[i].d; j >= arr[i].r; --j)
+        {
+            if (flagArr[j])
+                continue;
+            flagArr[j] = 1;
             break;
         }
-        if (arr[i].r > last)
-            return;
-        last -= 1;
+        */
+        // if (arr[i].r > j)
+        // return;
     }
+    printf("%d\n", v);
 }
 
 int getValue()
@@ -84,9 +96,9 @@ int main()
             scanf("%d %d", &arr[i].r, &arr[i].d);
         memset(flagArr, 0, sizeof(flagArr));
         qsort(arr, n, sizeof(Task), compare);
-        print();
+        // print();
         computed();
-        printf("%d\n", getValue());
+        // printf("%d\n", getValue());
     }
     return 0;
 }
